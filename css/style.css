@@ -1,0 +1,142 @@
+/* === ESTILOS GERAIS === */
+body { 
+    font-family: 'Helvetica Neue', Arial, sans-serif; 
+    background-color: #f4f4f4; 
+    text-align: center; 
+    padding: 20px; 
+    margin: 0;
+    overflow-x: hidden;
+}
+h1 { color: #333; }
+
+/* === ESTILOS DAS CARTAS === */
+.card { 
+    width: 200px; 
+    height: 280px; 
+    border-radius: 15px; 
+    padding: 20px; 
+    display: inline-block; 
+    vertical-align: top; 
+    box-shadow: 2px 4px 10px rgba(0,0,0,0.2); 
+    font-size: 1.3em; 
+    font-weight: bold; 
+    text-align: left;
+    position: relative;
+}
+
+/* Carta Preta (Pergunta) */
+.black-card { 
+    background-color: #111; 
+    color: white; 
+    transition: all 0.3s ease;
+    z-index: 5;
+    margin: 10px auto;
+}
+
+/* Container da mão do jogador (Linha Única) */
+.hand { 
+    display: flex; 
+    flex-wrap: nowrap; 
+    overflow-x: auto; 
+    justify-content: center; 
+    align-items: center;
+    gap: 15px; 
+    margin-top: 10px; 
+    padding: 20px 10px;
+    max-width: 100%;
+    min-height: 350px;
+}
+
+/* Carta Branca (Resposta) */
+.white-card { 
+    background-color: white; 
+    color: black; 
+    border: 2px solid #ddd; 
+    cursor: pointer;
+    flex: 0 0 auto; 
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); 
+}
+
+.white-card:hover:not(.pre-selecionada):not(.escondida) { 
+    transform: translateY(-10px); 
+    box-shadow: 4px 8px 15px rgba(0,0,0,0.3);
+}
+
+/* === NOVOS ESTILOS: PRÉ-SELEÇÃO (Preto) === */
+.white-card.pre-selecionada {
+    transform: translateY(-20px);
+    border-color: #000; /* Borda preta */
+    box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4); /* Sombra preta */
+}
+
+.white-card.opaca {
+    opacity: 0.4;
+    transform: scale(0.95);
+}
+
+/* === ANIMAÇÕES FINAIS === */
+.white-card.selecionada {
+    transform: translateY(-250px) scale(0.8); 
+    opacity: 0; 
+    pointer-events: none; 
+}
+
+.white-card.escondida {
+    opacity: 0;
+    transform: translateY(50px);
+    pointer-events: none;
+}
+
+/* Botões de controle base */
+button { 
+    padding: 12px 25px; 
+    font-size: 1.1em; 
+    font-weight: bold;
+    cursor: pointer; 
+    border-radius: 8px;
+    transition: all 0.3s;
+    position: relative;
+    z-index: 20;
+}
+
+/* Botão Sortear Nova Rodada */
+.btn-sortear {
+    background-color: #333; 
+    color: white; 
+    border: none;
+    margin-top: 20px;
+}
+.btn-sortear:hover { background-color: #555; }
+
+/* Botões Confirmar e Voltar (Preto e Branco) */
+.btn-confirmar { 
+    background-color: #000; 
+    color: #fff; 
+    border: 2px solid #000;
+    margin-left: 10px; 
+}
+.btn-confirmar:hover { background-color: #333; }
+
+.btn-voltar { 
+    background-color: #fff; 
+    color: #000; 
+    border: 2px solid #000; 
+    margin-right: 10px; 
+}
+.btn-voltar:hover { background-color: #e6e6e6; }
+
+.footer-text {
+    font-size: 0.8em;
+    position: absolute;
+    bottom: 15px;
+    left: 20px;
+    opacity: 0.5;
+}
+
+/* Área dos botões flutuantes */
+#controles-acao {
+    display: none; 
+    height: 50px;
+    margin-top: 10px;
+    margin-bottom: -10px;
+}
