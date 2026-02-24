@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cards Against Transformers</title>
+    <style>
+        /* === ESTILOS GERAIS === */
+        body { 
+            font-family: 'Helvetica Neue', Arial, sans-serif; 
+            background-color: #f4f4f4; 
+            text-align: center; 
+            padding: 20px; 
+            margin: 0;
+            overflow-x: hidden;
+        }
+        h1 { color: #333; }
+
+        /* === ESTILOS DAS CARTAS === */
+        .card { 
+            width: 200px; 
+            height: 280px; 
+            border-radius: 15px; 
+            padding: 20px; 
+            display: inline-block; 
+            vertical-align: top; 
+            box-shadow: 2px 4px 10px rgba(0,0,0,0.2); 
+            font-size: 1.3em; 
+            font-weight: bold; 
+            text-align: left;
+            position: relative;
+        }
+
+        /* Carta Preta (Pergunta) */
+        .black-card { 
+            background-color: #111; 
+            color: white; 
+            transition: all 0.3s ease;
+            z-index: 5;
+            margin: 10px auto;
+        }
+
+        /* Container da mão do jogador (Linha Única) */
+        .hand { 
+            display: flex; 
+            flex-wrap: nowrap; 
+            overflow-x: auto; 
+            justify-content: center; 
+            align-items: center;
+            gap: 15px; 
+            margin-top: 10px; 
+            padding: 20px 10px;
+            max-width: 100%;
+            min-height: 350px;
+        }
+
+        /* Carta Branca (Resposta) */
+        .white-card { 
+            background-color: white; 
+            color: black; 
+            border: 2px solid #ddd; 
+            cursor: pointer;
+            flex: 0 0 auto; 
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); 
+        }
+
+        .white-card:hover:not(.pre-selecionada):not(.escondida) { 
+            transform: translateY(-10px); 
+            box-shadow: 4px 8px 15px rgba(0,0,0,0.3);
+        }
+
+        /* === NOVOS ESTILOS: PRÉ-SELEÇÃO (Preto) === */
+        .white-card.pre-selecionada {
+            transform: translateY(-20px);
+            border-color: #000; /* Borda preta */
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4); /* Sombra preta */
+        }
+
+        .white-card.opaca {
+            opacity: 0.4;
+            transform: scale(0.95);
+        }
+
+        /* === ANIMAÇÕES FINAIS === */
+        .white-card.selecionada {
+            transform: translateY(-250px) scale(0.8); 
+            opacity: 0; 
+            pointer-events: none; 
+        }
+
+        .white-card.escondida {
+            opacity: 0;
+            transform: translateY(50px);
+            pointer-events: none;
+        }
+
+        /* Botões de controle base */
+        button { 
+            padding: 12px 25px; 
+            font-size: 1.1em; 
+            font-weight: bold;
+            cursor: pointer; 
+            border-radius: 8px;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 20;
+        }
+
+        /* Botão Sortear Nova Rodada */
+        .btn-sortear {
+            background-color: #333; 
+            color: white; 
+            border: none;
+            margin-top: 20px;
+        }
+        .btn-sortear:hover { background-color: #555; }
+
+        /* Botões Confirmar e Voltar (Preto e Branco) */
+        .btn-confirmar { 
+            background-color: #000; 
+            color: #fff; 
+            border: 2px solid #000;
+            margin-left: 10px; 
+        }
+        .btn-confirmar:hover { background-color: #333; }
+
+        .btn-voltar { 
+            background-color: #fff; 
+            color: #000; 
+            border: 2px solid #000; 
+            margin-right: 10px; 
+        }
+        .btn-voltar:hover { background-color: #e6e6e6; }
+
+        .footer-text {
+            font-size: 0.8em;
+            position: absolute;
+            bottom: 15px;
+            left: 20px;
+            opacity: 0.5;
+        }
+
+        /* Área dos botões flutuantes */
+        #controles-acao {
+            display: none; 
+            height: 50px;
+            margin-top: 10px;
+            margin-bottom: -10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cartas Contra Transformers</h1>
+    <p>Selecione a melhor (ou pior) resposta para a carta preta!</p>
+
+    <div>
+        <div id="black-card" class="card black-card">
+            <span id="black-text">Carregando...</span>
+            <span class="footer-text">Perguntas</span>
+        </div>
+    </div>
+
+    <div id="controles-acao">
+        <button class="btn-voltar" onclick="cancelarEscolha()">Voltar</button>
+        <button class="btn-confirmar" onclick="confirmarEscolha()">Confirmar</button>
+    </div>
+    
+    <div id="hand" class="hand">
+        </div>
+
+    <button class="btn-sortear" onclick="novaRodada()">Sortear Nova Rodada</button>
+
+    <script>
+        // === BANCO DE DADOS DAS CARTAS ===
+        const cartasPretas = [
+            "Por que eu não consigo dormir à noite?",
+            "A nova atração do parque de diversões é ___.",
+            "O que os meus pais estão escondendo de mim?",
+            "Durante a reunião, o chefe surpreendeu a todos mostrando ___.",
+            "Qual é o meu superpoder secreto?",
+            "A receita para o desastre absoluto inclui ___ e muito álcool.",
+            "O que me faz rir em momentos inapropriados?"
+        ];
+
+        const cartasBrancas = [
+            "Uma galinha de borracha",
+            "Impostos atrasados",
+            "A vontade de chorar no banho",
+            "Um pombo muito suspeito",
+            "Alienígenas",
+            "Dancinhas constrangedoras do TikTok",
+            "O peso das minhas próprias escolhas",
+            "Um Wi-Fi que cai toda hora",
+            "O apocalipse zumbi",
+            "Comer pizza fria no café da manhã",
+            "Uma capivara raivosa",
+            "Fingir que não viu a pessoa na rua",
+            "Mensagens de áudio de 5 minutos"
+        ];
+
+        let mao = [];
+        let cartaAtual = null; 
+
+        // Sorteia um item aleatório
+        function sortearItem(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        // Dá 5 cartas aleatórias ao jogador
+        function embaralharMao() {
+            mao = [];
+            for(let i = 0; i < 5; i++) {
+                mao.push(sortearItem(cartasBrancas));
+            }
+        }
+
+        // Atualiza a tela com as cartas da rodada
+        function renderizar() {
+            cartaAtual = null; 
+            document.getElementById('controles-acao').style.display = 'none'; 
+            document.getElementById('hand').style.overflowX = 'auto';
+
+            // 1. Sorteia a carta preta
+            let textoPreto = sortearItem(cartasPretas);
+            const blackTextEl = document.getElementById('black-text');
+            
+            blackTextEl.dataset.original = textoPreto;
+
+            if (textoPreto.includes('___')) {
+                blackTextEl.innerHTML = textoPreto.replace('___', '<strong>___</strong>');
+            } else {
+                blackTextEl.innerHTML = textoPreto;
+            }
+
+            // 2. Arruma as cartas brancas
+            const handDiv = document.getElementById('hand');
+            handDiv.innerHTML = ''; 
+
+            mao.forEach(cartaTexto => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card white-card';
+                cardEl.dataset.texto = cartaTexto; 
+                
+                cardEl.innerHTML = `
+                    <span>${cartaTexto}.</span>
+                    <span class="footer-text">Respostas</span>
+                `;
+                
+                // 3. Pré-seleção da carta (agora com borda preta)
+                cardEl.onclick = () => {
+                    if (document.querySelector('.selecionada')) return;
+
+                    const todasCartas = document.querySelectorAll('.white-card');
+                    todasCartas.forEach(c => {
+                        c.classList.remove('pre-selecionada');
+                        c.classList.add('opaca');
+                    });
+
+                    cardEl.classList.remove('opaca');
+                    cardEl.classList.add('pre-selecionada');
+                    
+                    cartaAtual = cardEl;
+                    document.getElementById('controles-acao').style.display = 'block';
+                };
+                
+                handDiv.appendChild(cardEl);
+            });
+        }
+
+        // Função do botão VOLTAR
+        function cancelarEscolha() {
+            cartaAtual = null;
+            document.getElementById('controles-acao').style.display = 'none'; 
+
+            const todasCartas = document.querySelectorAll('.white-card');
+            todasCartas.forEach(c => {
+                c.classList.remove('pre-selecionada');
+                c.classList.remove('opaca');
+            });
+        }
+
+        // Função do botão CONFIRMAR
+        function confirmarEscolha() {
+            if (!cartaAtual) return;
+
+            document.getElementById('controles-acao').style.display = 'none'; 
+            document.getElementById('hand').style.overflowX = 'visible';
+
+            const todasCartas = document.querySelectorAll('.white-card');
+            todasCartas.forEach(c => {
+                c.classList.remove('pre-selecionada');
+                c.classList.remove('opaca');
+
+                if (c === cartaAtual) {
+                    c.classList.add('selecionada'); 
+                } else {
+                    c.classList.add('escondida'); 
+                }
+            });
+
+            const blackTextEl = document.getElementById('black-text');
+            const textoOriginal = blackTextEl.dataset.original;
+            const textoResposta = cartaAtual.dataset.texto;
+            
+            // Texto em branco e negrito
+            const respostaDestacada = `<strong style="color: #ffffff; text-decoration: underline;">${textoResposta}</strong>`;
+
+            setTimeout(() => {
+                if (textoOriginal.includes('___')) {
+                    blackTextEl.innerHTML = textoOriginal.replace('___', respostaDestacada);
+                } else {
+                    blackTextEl.innerHTML = textoOriginal + '<br><br>' + respostaDestacada + '.';
+                }
+            }, 300);
+
+            cartaAtual = null; 
+        }
+
+        // Reseta o jogo
+        function novaRodada() {
+            embaralharMao();
+            renderizar();
+        }
+
+        // Inicia automaticamente
+        window.onload = novaRodada;
+    </script>
+</body>
+</html>
