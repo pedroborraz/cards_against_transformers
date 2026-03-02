@@ -1,11 +1,10 @@
 /* ESTILOS GERAIS */
-
 * {
     box-sizing: border-box;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
 }
 
 body {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
     background-color: #f4f4f4;
     text-align: center;
     padding: 20px;
@@ -13,106 +12,69 @@ body {
     overflow-x: hidden;
 }
 
-h1 {
-    color: #333;
-}
+h1 { color: #333; margin-bottom: 5px; }
+p { color: #666; font-size: 1.1em; margin-bottom: 30px; }
 
-p {
-    color: #666;
-    font-size: 1.1em;
-}
-
-
-/* ESTILOS DAS CARTAS */
-
+/* CARTAS */
 .card {
     width: 200px;
     height: 280px;
     border-radius: 15px;
     padding: 20px;
-    display: inline-block;
-    vertical-align: top;
     box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.2);
     font-size: 1.3em;
     font-weight: bold;
     text-align: left;
     position: relative;
+    flex-shrink: 0;
 }
 
-/* Carta Preta - A pergunta */
 .black-card {
     background-color: #111;
     color: white;
-    margin: 10px auto;
+    margin: 0 auto 20px auto;
     z-index: 5;
 }
 
-/* Carta Branca - As respostas */
 .white-card {
     background-color: white;
     color: black;
     border: 2px solid #ddd;
     cursor: pointer;
-    flex: 0 0 auto;
     transition: all 0.4s;
 }
 
-/* Quando passa o mouse na carta (não selecionada) */
+/* Animações e Estados da Carta Branca */
 .white-card:hover:not(.selecionada):not(.escondida):not(.pre-selecionada) {
     transform: translateY(-10px);
     box-shadow: 4px 8px 15px rgba(0, 0, 0, 0.3);
 }
 
-
-/* ESTADOS DAS CARTAS */
-
-/* Carta foi pré-selecionada (clicou mas não confirmou) */
 .white-card.pre-selecionada {
     transform: translateY(-20px);
-    border-color: #000;
-    border-width: 3px;
+    border: 3px solid #000;
     box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4);
 }
 
-/* Cartas sem seleção (aparecem mais transparentes) */
-.white-card.opaca {
-    opacity: 0.4;
-    transform: scale(0.95);
-}
+.white-card.opaca { opacity: 0.4; transform: scale(0.95); }
+.white-card.selecionada { transform: translateY(-250px) scale(0.8); opacity: 0; pointer-events: none; }
+.white-card.escondida { opacity: 0; transform: translateY(50px); pointer-events: none; }
 
-/* Carta foi confirmada (desaparece para cima) */
-.white-card.selecionada {
-    transform: translateY(-250px) scale(0.8);
-    opacity: 0;
-    pointer-events: none;
-}
-
-/* Outras cartas desaparecem para baixo */
-.white-card.escondida {
-    opacity: 0;
-    transform: translateY(50px);
-    pointer-events: none;
-}
-
-
-/* MÃO DO JOGADOR (Área de cartas) */
-
+/* LAYOUT DA MESA */
 .hand {
     display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
     justify-content: center;
-    align-items: center;
     gap: 15px;
-    margin-top: 10px;
     padding: 20px 10px;
-    max-width: 100%;
-    min-height: 350px;
+    min-height: 320px;
 }
 
+#controles-acao {
+    display: none;
+    height: 50px;
+}
 
 /* BOTÕES */
-
 button {
     padding: 12px 25px;
     font-size: 1.1em;
@@ -120,61 +82,23 @@ button {
     cursor: pointer;
     border-radius: 8px;
     transition: all 0.3s;
-    position: relative;
+    border: 2px solid #000;
     z-index: 20;
 }
 
-/* Botão "Sortear Nova Rodada" */
-.btn-sortear {
-    background-color: #333;
-    color: white;
-    border: none;
-    margin-top: 20px;
-}
+.btn-sortear { background-color: #333; color: white; border-color: #333; margin-top: 20px; }
+.btn-sortear:hover { background-color: #555; }
 
-.btn-sortear:hover {
-    background-color: #555;
-}
+.btn-confirmar { background-color: #000; color: #fff; margin-left: 10px; }
+.btn-confirmar:hover { background-color: #333; }
 
-/* Botão "Confirmar" */
-.btn-confirmar {
-    background-color: #000;
-    color: #fff;
-    border: 2px solid #000;
-    margin-left: 10px;
-}
+.btn-voltar { background-color: #fff; color: #000; margin-right: 10px; }
+.btn-voltar:hover { background-color: #e6e6e6; }
 
-.btn-confirmar:hover {
-    background-color: #333;
-}
-
-/* Botão "Voltar" */
-.btn-voltar {
-    background-color: #fff;
-    color: #000;
-    border: 2px solid #000;
-    margin-right: 10px;
-}
-
-.btn-voltar:hover {
-    background-color: #e6e6e6;
-}
-
-
-/* CONTROLES (Botões Confirmar e Voltar) */
-
-#controles-acao {
-    display: none;
-    height: 50px;
-    margin-top: 10px;
-    margin-bottom: -10px;
-}
-
-
-/* TEXTO DO RODAPÉ */
-
+/* TEXTOS EXTRAS */
 .footer-text {
     font-size: 0.8em;
+    font-weight: normal;
     position: absolute;
     bottom: 15px;
     left: 20px;
