@@ -6,7 +6,11 @@ const cartasPretas = [
   "Thais torce pro ___",
   "Quando acordo eu penso em ___",
   "Na aula de Introdução ao computador tem muito ___",
-  "Em mundo de dados eu só quero ___"
+  "Em mundo de dados eu só quero ___",
+  "Nossa turma é tão ___ que até o professor se assusta",
+  "O que não pode faltar no meu café da manhã é ___",
+  "O que eu mais odeio é ___",
+  "___ é a melhor coisa do mundo"
 ];
 
 const cartasBrancas = [
